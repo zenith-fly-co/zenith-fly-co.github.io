@@ -22,5 +22,5 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
-Sitemap: https://zenith-woodworks.github.io/sitemap-index.xml
+Sitemap: https://zenith-fly-co.pages.dev/sitemap-index.xml
 # AI catalog: /llms.txt

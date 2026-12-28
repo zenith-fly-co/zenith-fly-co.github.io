@@ -15,7 +15,7 @@ const discovery = {
   },
 };
 
-const site = process.env.SITE_URL || 'https://zenith-woodworks.github.io/';
+const site = process.env.SITE_URL || 'https://zenith-fly-co.pages.dev/';
 
 export default defineConfig({
   site,
