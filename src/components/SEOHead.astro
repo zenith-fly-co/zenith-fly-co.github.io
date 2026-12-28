@@ -1,0 +1,29 @@
+---
+import { brand } from '../catalog';
+const { title, description, graph = [] } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const org = new URL('/#organization', Astro.site).href;
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'Organization', '@id': org, name: brand, url: Astro.site?.href },
+    { '@type': 'WebSite', '@id': new URL('/#website', Astro.site).href, name: brand, url: Astro.site?.href, publisher: { '@id': org } },
+    ...graph,
+  ],
+};
+---
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#1B362D" />
+<meta name="google-site-verification" content="rrmNaQI2x0HRujMUV5DeUP1tMoeS_c778mcjmXnxRhk" />
+<title>{title} | {brand}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical.href} />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="describedby" href="/llms.txt" type="text/markdown" />
+<meta property="og:type" content={Astro.url.pathname.startsWith('/blog/') ? 'article' : 'website'} />
+<meta property="og:site_name" content={brand} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical.href} />
+<script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />

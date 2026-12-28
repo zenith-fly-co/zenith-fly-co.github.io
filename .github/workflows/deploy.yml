@@ -1,4 +1,4 @@
-name: Deploy Zenith Woodworks to GitHub Pages
+name: Deploy Zenith Fly Co. to GitHub Pages
 
 on:
   push:
@@ -21,11 +21,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Prepare static site
-        run: |
-          mkdir -p site
-          cp index.html site/index.html
-          cp robots.txt sitemap.xml site/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          SHIPPING_COUNTRIES: ${{ vars.SHIPPING_COUNTRIES }}
+          RETURN_DAYS: ${{ vars.RETURN_DAYS }}
+          STORE_EMAIL: ${{ vars.STORE_EMAIL }}
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
@@ -33,7 +39,7 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./site
+          path: ./dist
 
   deploy:
     environment:

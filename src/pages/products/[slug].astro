@@ -1,0 +1,69 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../components/Layout.astro';
+import Gallery from '../../components/ProductGallery.astro';
+import Bundles from '../../components/BundleSelector.astro';
+import WaterMap from '../../components/WaterColumnMap.astro';
+import Inventory from '../../components/FlyInventoryAccordion.astro';
+import Faq from '../../components/GeoFaqBlock.astro';
+import { faqGraph } from '../../faq';
+import { brand } from '../../catalog';
+
+export async function getStaticPaths() {
+  return (await getCollection('products')).map(entry => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const { title, description, faqs, bundles, images, flies } = entry.data;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const returnDays = Number(import.meta.env.RETURN_DAYS);
+const countries = (import.meta.env.SHIPPING_COUNTRIES ?? '').split(',').map((value: string) => value.trim()).filter((value: string) => /^[A-Z]{2}$/.test(value));
+const graph = [{
+  '@type': 'Product',
+  '@id': url + '#product',
+  name: title,
+  description,
+  image: images.filter(image => !image.source).map(image => new URL(image.src, Astro.site).href),
+  brand: { '@type': 'Brand', name: brand },
+  offers: bundles.map(bundle => ({
+    '@type': 'Offer', name: bundle.label, url, priceCurrency: 'USD', price: bundle.price.toFixed(2),
+    availability: 'https://schema.org/' + (bundle.stock > 0 ? 'InStock' : 'OutOfStock'),
+    shippingDetails: countries.map((country: string) => ({
+      '@type': 'OfferShippingDetails',
+      shippingDestination: { '@type': 'DefinedRegion', addressCountry: country },
+      shippingRate: { '@type': 'MonetaryAmount', value: bundle.shipping, currency: 'USD' },
+    })),
+    ...(returnDays > 0 && countries.length ? {
+      hasMerchantReturnPolicy: {
+        '@type': 'MerchantReturnPolicy', applicableCountry: countries,
+        returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+        merchantReturnDays: returnDays,
+      },
+    } : {}),
+  })),
+}, ...faqGraph(faqs)];
+---
+<Layout {title} {description} {graph}>
+  <main class="wrap py-12">
+    <div class="grid gap-10 md:grid-cols-2">
+      <Gallery {images} />
+      <div>
+        <h1>{title}</h1>
+        <p class="mb-6">{description}</p>
+        <Bundles {bundles} />
+        <a class="mt-5 inline-block font-semibold text-forest underline underline-offset-4" href="/blog/">Read our Fishing Guides →</a>
+      </div>
+    </div>
+    <article class="reading mt-12"><Content /></article>
+    <section class="mt-12" aria-labelledby="assortment">
+      <h2 id="assortment">Inside the Assortment</h2>
+      <WaterMap {flies} />
+      <Inventory {flies} />
+    </section>
+    <Faq {faqs} />
+    <aside class="mt-10 rounded-xl border border-stone-300 bg-white p-6">
+      <h2>Find the right fly for your water</h2>
+      <a class="button" href="/blog/">Browse fishing guides</a>
+    </aside>
+  </main>
+</Layout>

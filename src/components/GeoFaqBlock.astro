@@ -1,0 +1,14 @@
+---
+interface Props {
+  faqs: { question: string; answer: string }[];
+}
+const { faqs } = Astro.props;
+---
+{faqs.length > 0 && <section class="my-12" aria-label="Buyer questions">
+  {faqs.map(({ question, answer }) => (
+    <div class="border-t border-stone-300 py-5">
+      <h2>{question}</h2>
+      <p>{answer}</p>
+    </div>
+  ))}
+</section>}

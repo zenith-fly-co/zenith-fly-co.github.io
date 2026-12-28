@@ -1,0 +1,22 @@
+@import "tailwindcss";
+@theme {
+  --color-forest: #1B362D;
+  --color-sand: #F5F2EB;
+  --color-charcoal: #1E1E1E;
+  --color-orange: #D96B27;
+}
+@layer base {
+  body { @apply bg-sand text-charcoal; }
+  h1 { @apply mb-5 font-serif text-5xl leading-none tracking-tight md:text-7xl; }
+  h2 { @apply mb-3 font-serif text-3xl leading-tight; }
+  h3 { @apply mb-2 text-xl font-bold; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+  [hidden] { display: none !important; }
+  th, td { @apply border-b border-stone-300 px-3 py-3 text-left; }
+}
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-6xl px-5 md:px-8; }
+  .button { @apply inline-block rounded bg-orange px-5 py-3 font-bold text-[#141412] hover:bg-[#ef945b]; }
+  .reading { @apply max-w-3xl space-y-4 leading-relaxed; }
+  .reading a { @apply underline underline-offset-4; }
+}

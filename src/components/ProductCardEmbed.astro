@@ -1,0 +1,27 @@
+---
+import { getEntry } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  product?: CollectionEntry<'products'>;
+  slug?: string;
+}
+const { product, slug } = Astro.props;
+const entry = product ?? (slug ? await getEntry('products', slug) : undefined);
+const data = entry?.data;
+const available = data?.bundles.filter(bundle => bundle.stock > 0) ?? [];
+const price = data ? Math.min(...(available.length ? available : data.bundles).map(bundle => bundle.price)) : 0;
+---
+{entry && data && (
+  <article class="overflow-hidden rounded-xl border border-stone-300 bg-white">
+    <a href={`/products/${entry.id}/`} tabindex="-1" aria-hidden="true" class="block">
+      <img src={data.images[0].src} alt={data.images[0].alt} width="640" height="480" loading="lazy" class="aspect-[4/3] w-full bg-[#e9e5da] object-contain" />
+    </a>
+    <div class="space-y-3 p-5">
+      <h3><a href={`/products/${entry.id}/`}>{data.title}</a></h3>
+      <p>{data.description}</p>
+      <p class="font-bold">From ${price.toFixed(2)} USD{!available.length && ' · Out of stock'}</p>
+      <a class="button" href={`/products/${entry.id}/`}>View kit</a>
+    </div>
+  </article>
+)}

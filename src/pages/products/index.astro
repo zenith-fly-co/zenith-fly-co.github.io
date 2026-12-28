@@ -1,0 +1,15 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../components/Layout.astro';
+import ProductCard from '../../components/ProductCardEmbed.astro';
+
+const products = (await getCollection('products')).sort((a, b) => a.id.localeCompare(b.id));
+---
+<Layout title="Shop Trout Fly Kits" description="Explore trout fly kits, compare bundle prices and check availability.">
+  <main class="wrap py-16">
+    <h1>Shop Trout Fly Kits</h1>
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {products.map(product => <ProductCard {product} />)}
+    </div>
+  </main>
+</Layout>

@@ -1,0 +1,14 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../components/Layout.astro';
+import GuideList from '../../components/GuideList.astro';
+
+const guides = (await getCollection('blog')).sort((a, b) => a.id.localeCompare(b.id));
+---
+<Layout title="Fishing Guides" description="Practical trout fly fishing guides for choosing flies by depth and water conditions.">
+  <main class="wrap py-16">
+    <h1>Fishing Guides</h1>
+    <p class="mb-8 max-w-xl">Choose the right fly for the water you’re fishing.</p>
+    <GuideList {guides} />
+  </main>
+</Layout>

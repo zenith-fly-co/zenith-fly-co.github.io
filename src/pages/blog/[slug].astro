@@ -1,0 +1,31 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import Layout from '../../components/Layout.astro';
+import { brand, kit } from '../../catalog';
+
+export async function getStaticPaths() {
+  return (await getCollection('blog')).map(entry => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const { title, description, author, credentials } = entry.data;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const flies = (await getEntry('products', 'all-water-trout-kit'))?.data.flies ?? [];
+const graph = [{
+  '@type': 'Article', '@id': url + '#article', headline: title, description,
+  mainEntityOfPage: url,
+  author: { '@type': 'Organization', name: author, ...(credentials && { description: credentials }) },
+  publisher: { '@id': new URL('/#organization', Astro.site).href, name: brand },
+  mentions: flies.map(fly => ({ '@type': 'Thing', name: fly.name, url: new URL(kit + '#' + fly.id, Astro.site).href })),
+}];
+---
+<Layout {title} {description} {graph}>
+  <main class="wrap py-16">
+    <article class="reading">
+      <a href="/blog/" class="font-bold">← All Fishing Guides</a>
+      <h1>{title}</h1>
+      <p class="text-sm">By {author}{credentials && ` · ${credentials}`}</p>
+      <div class="reading overflow-x-auto"><Content /></div>
+    </article>
+  </main>
+</Layout>
