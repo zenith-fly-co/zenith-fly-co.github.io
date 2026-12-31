@@ -1,0 +1,35 @@
+---
+const { id, stock, price } = Astro.props;
+---
+<div class="space-y-3">
+  <p class="text-2xl font-bold">${price.toFixed(2)} <span class="text-sm">USD / box</span></p>
+  <p class="text-sm">$4.99 shipping for one box. Mix and match any two boxes for free shipping.</p>
+  <button type="button" class="button w-full text-center disabled:opacity-50" data-add-kit={id} data-stock={stock} disabled={!stock}>
+    {stock ? 'Add to cart' : 'Out of stock'}
+  </button>
+  <p data-cart-status role="status" class="text-sm"></p>
+</div>
+<script>
+  import { readCart, saveCart } from '../cart';
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-add-kit]')) {
+    button.addEventListener('click', () => {
+      const status = button.parentElement!.querySelector('[data-cart-status]')!;
+      const items = readCart();
+      const id = button.dataset.addKit!;
+      const existing = items.find(item => item.id === id);
+      if ((existing?.quantity ?? 0) >= Math.min(Number(button.dataset.stock), 99)
+        || items.reduce((sum, item) => sum + item.quantity, 0) >= 99) {
+        status.textContent = 'You’ve reached the available quantity.';
+        return;
+      }
+      if (existing) existing.quantity++;
+      else items.push({ id, quantity: 1 });
+      try {
+        saveCart(items);
+        status.textContent = 'Added to cart.';
+      } catch {
+        status.textContent = 'Your browser could not save the cart.';
+      }
+    });
+  }
+</script>

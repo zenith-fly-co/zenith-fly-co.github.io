@@ -6,15 +6,15 @@ const credited = images.filter(image => image.source);
 
 ---
 <section aria-label="Product gallery" data-gallery>
-  <div class="aspect-[4/3] overflow-hidden rounded-2xl border border-forest/15 bg-[#e9e5da]">
-    <img data-main src={images[0].src} alt={images[0].alt} width="960" height="720" fetchpriority="high" class="h-full w-full object-contain" />
+  <div class="aspect-square overflow-hidden rounded-2xl border border-forest/15 bg-[#e9e5da]">
+    <img data-main src={images[0].src} alt={images[0].alt} width="960" height="960" fetchpriority="high" class="h-full w-full object-contain mix-blend-multiply" />
   </div>
-  {images.length > 1 && <ul class="mt-4 flex flex-wrap gap-3" aria-label="Image previews">
+  {images.length > 1 && <ul class="mt-4 flex list-none flex-wrap gap-3 p-0" aria-label="Image previews">
     {images.map(({ src, alt }, index) => (
-      <li>
+      <li class="list-none">
         <a href={src} data-alt={alt} aria-label={alt} aria-current={index === 0 ? 'true' : undefined}
           class="block aspect-square w-18 overflow-hidden rounded-lg border-2 border-transparent bg-[#e9e5da] p-0.5 hover:border-forest/50 aria-[current=true]:border-forest">
-          <img src={src} alt="" width="72" height="72" class="h-full w-full rounded object-cover" />
+          <img src={src} alt="" width="72" height="72" class="h-full w-full rounded object-cover mix-blend-multiply" />
         </a>
       </li>
     ))}

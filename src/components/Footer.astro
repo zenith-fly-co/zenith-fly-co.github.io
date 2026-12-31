@@ -1,5 +1,5 @@
 ---
-import { brand } from '../catalog';
+import { brand, supportEmail } from '../catalog';
 ---
 <footer class="bg-forest py-10 text-sand">
   <div class="wrap space-y-4">
@@ -10,5 +10,6 @@ import { brand } from '../catalog';
       <a href="/policies/#materials">Lead-Free Guarantee</a>
       <a href="/policies/#contact">Contact</a>
     </nav>
+    <p class="text-sm">Customer support: <a class="underline" href={`mailto:${supportEmail}`}>{supportEmail}</a></p>
   </div>
 </footer>

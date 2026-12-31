@@ -25,10 +25,13 @@ export const collections = {
         stock: z.number().int().nonnegative(),
         stripeLink: z.string().regex(/^https:\/\/buy\.stripe\.com\/[a-zA-Z0-9_]+$/).optional(),
       })).min(1),
+      detailImages: z.array(z.object({ src: z.string(), alt: z.string(), title: z.string(), caption: z.string(), crop: z.literal("32-fly-grid").optional() })).default([]),
+      specs: z.array(z.object({ label: z.string(), value: z.string() })).default([]),
+      trustBadges: z.array(z.string()).default([]),
       flies: z.array(z.object({
         id: z.string(), name: z.string(), layer: z.number().int().min(0).max(2),
         size: z.string(), count: z.number().int().positive(),
-      })).min(1),
+      })).default([]),
     }),
   }),
   blog: defineCollection({

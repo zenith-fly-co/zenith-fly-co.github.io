@@ -43,3 +43,7 @@ coverage/
 
 # Local high-resolution source images (optimized WebP files live in public/)
 original-images/
+
+# Cloudflare Pages local secrets
+.dev.vars
+.dev.vars.*

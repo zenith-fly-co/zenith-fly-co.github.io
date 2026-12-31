@@ -3,13 +3,13 @@ import Layout from '../components/Layout.astro';
 const title = 'Shipping, Returns and Contact';
 const description = 'Shipping costs, delivery estimates, kit materials and store contact information.';
 const returnDays = Number(import.meta.env.RETURN_DAYS);
-const email = import.meta.env.STORE_EMAIL;
+import { supportEmail as email } from '../catalog';
 ---
 <Layout {title} {description}>
   <main class="wrap py-16">
     <h1>{title}</h1>
     <div class="reading">
-      <section id="shipping" class="scroll-mt-28"><h2>Shipping</h2><p>Tracked shipping is $4.99 USD for one box and free worldwide on two or more boxes. Estimated delivery is 7–12 business days. Confirm destination availability at checkout.</p></section>
+      <section id="shipping" class="scroll-mt-28"><h2>Shipping</h2><p>Tracked shipping is $4.99 USD for one box and free on any order of two or more boxes within supported destinations. Estimated delivery is 7–12 business days. Confirm destination availability at checkout.</p></section>
       <section id="returns" class="scroll-mt-28"><h2>Returns and refunds</h2><p>{returnDays > 0 ? `The store offers a ${returnDays}-day return window. Contact us for return instructions.` : 'Return terms will be published before checkout opens.'}</p></section>
       <section id="materials" class="scroll-mt-28"><h2>Lead-Free Guarantee</h2><p>The weighted nymphs in the kit use lead-free tungsten. Flies are hand-tied on high-carbon hooks.</p></section>
       <section id="contact" class="scroll-mt-28"><h2>Contact</h2>{email ? <p><a href={`mailto:${email}`}>{email}</a></p> : <p>Store contact details will be posted here before launch.</p>}</section>

@@ -1,7 +1,6 @@
 ---
 import Layout from '../components/Layout.astro';
 import ProductCard from '../components/ProductCardEmbed.astro';
-import WaterMap from '../components/WaterColumnMap.astro';
 import GuideList from '../components/GuideList.astro';
 import { getCollection } from 'astro:content';
 
@@ -9,31 +8,34 @@ const [products, guides] = await Promise.all([getCollection('products'), getColl
 products.sort((a, b) => a.id.localeCompare(b.id));
 guides.sort((a, b) => a.id.localeCompare(b.id));
 
-const title = 'Trout Fly Assortments for Rivers and Streams';
-const description = 'Shop a 40-fly trout assortment with dry flies, streamers, and tungsten nymphs for North American and European rivers.';
+const feature = products.find(product => product.id === 'fly-fishing-assortment-64');
+const title = 'Dry & Wet Fly Fishing Assortments';
+const description = 'Compare boxed fly fishing assortments with dry and wet flies in 32, 48 and 64-piece options.';
 ---
 <Layout {title} {description}>
   <main>
-    <section class="bg-forest py-20 text-sand md:py-28">
-      <div class="wrap">
-        <p class="mb-5 text-sm font-bold uppercase tracking-widest">Trout Fly Kits</p>
-        <h1 class="max-w-3xl">Fish the whole water column.</h1>
-        <p class="mb-8 max-w-xl text-lg">40 flies, one waterproof box. Cover rising trout, current seams, and deep drifts on rivers and streams in North America and Europe.</p>
-        <div class="flex flex-wrap items-center gap-5">
-          <a class="button" href="/products/">Shop Trout Fly Kits</a>
-          <a class="underline underline-offset-4" href="/blog/">Explore Fishing Guides</a>
+    <section class="bg-forest py-12 text-sand md:py-20">
+      <div class="wrap grid items-center gap-8 md:grid-cols-2 md:gap-12">
+        <div>
+          <p class="mb-4 text-sm font-bold uppercase tracking-widest text-[#e1d4b8]">Zenith Fly Co.</p>
+          <h1>Dry &amp; wet flies, ready to fish.</h1>
+          <p class="mb-7 max-w-md text-lg text-sand/90">A box of flies for surface and subsurface fishing. Choose from 32, 48 or 64 flies.</p>
+          <a class="button" href="#kits">Compare fly kits ↓</a>
         </div>
+        {feature && (
+          <a href={`/products/${feature.id}/`} class="group relative block overflow-hidden rounded-2xl bg-[#e9e5da]" aria-label={feature.data.title}>
+            <img src={feature.data.images[0].src} alt={feature.data.images[0].alt} width="1000" height="1000" fetchpriority="high"
+              class="aspect-[5/4] w-full object-contain mix-blend-multiply transition-transform duration-300 motion-safe:group-hover:scale-[1.03]" />
+            <span class="absolute bottom-3 right-3 rounded bg-forest px-3 py-2 text-sm font-semibold text-sand">64-Fly Kit ↗</span>
+          </a>
+        )}
       </div>
     </section>
-    <section class="wrap py-14">
-      <h2>Which flies cover all three water layers?</h2>
-      <p class="max-w-3xl">Dry flies cover the surface when trout rise, streamers let you search through mid-water and current seams, and weighted tungsten nymphs reach deeper feeding lanes. The All-Water Trout Kit divides its 40 flies among those three jobs, so you can change depth as the river changes.</p>
-      {products[0] && <WaterMap flies={products[0].data.flies} />}
-    </section>
-    <section class="wrap pb-14">
-      <h2>Shop trout fly kits</h2>
+    <section id="kits" class="wrap scroll-mt-28 py-14">
+      <h2>Choose your fly kit</h2>
+      <p class="mb-6">Compare fly count, box size and price.</p>
       <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {products.map(product => <ProductCard {product} />)}
+        {[...products.filter(product => product.id.startsWith("fly-fishing-assortment-")), ...products.filter(product => !product.id.startsWith("fly-fishing-assortment-"))].map(product => <ProductCard {product} />)}
       </div>
     </section>
     <section class="wrap pb-16">

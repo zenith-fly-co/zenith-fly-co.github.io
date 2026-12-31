@@ -1,0 +1,114 @@
+---
+import Layout from '../components/Layout.astro';
+---
+<Layout title="Your Cart" description="Review your fly kits and check out together.">
+  <main class="wrap max-w-3xl py-14">
+    <h1>Your cart</h1>
+    <p class="mb-5">Mix and match any two boxes for free shipping.</p>
+    <p id="cart-status" role="status">Loading cart…</p>
+    <ul id="cart-items" class="space-y-3"></ul>
+    <p id="cart-total" class="my-5 font-bold"></p>
+    <button id="checkout" class="button disabled:opacity-50" disabled>Secure checkout</button>
+    <a class="ml-3 inline-block underline" href="/products/">Continue shopping</a>
+    <noscript>Enable JavaScript to manage your cart.</noscript>
+  </main>
+</Layout>
+<script>
+  import { readCart, saveCart } from '../cart';
+  type Product = { id: string; name: string; price: number; stock: number };
+
+  const list = document.querySelector<HTMLUListElement>('#cart-items')!;
+  const status = document.querySelector('#cart-status')!;
+  const total = document.querySelector('#cart-total')!;
+  const checkout = document.querySelector<HTMLButtonElement>('#checkout')!;
+  const money = (cents: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100);
+
+  async function init() {
+    try {
+      const response = await fetch('/cart-catalog.json');
+      if (!response.ok) throw new Error('Could not load products.');
+      const catalog = new Map<string, Product>(((await response.json()) as Product[]).map(product => [product.id, product]));
+
+      function renderCart() {
+        const items = readCart();
+        list.replaceChildren();
+        let subtotal = 0;
+        let count = 0;
+        let unavailable = false;
+
+        for (const item of items) {
+          const product = catalog.get(item.id);
+          const row = document.createElement('li');
+          row.className = 'flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-300 bg-white p-4';
+          const title = document.createElement('span');
+          title.textContent = product ? `${product.name} · ${money(product.price)} each` : 'Unavailable product';
+          const controls = document.createElement('div');
+          controls.className = 'flex items-center gap-3';
+          const quantity = document.createElement('input');
+          quantity.type = 'number';
+          quantity.min = '1';
+          quantity.max = String(Math.min(product?.stock ?? 0, 99));
+          quantity.value = String(item.quantity);
+          quantity.className = 'w-20 rounded border p-2';
+          quantity.setAttribute('aria-label', `Quantity for ${product?.name ?? 'unavailable product'}`);
+          quantity.disabled = !product?.stock;
+          quantity.addEventListener('change', () => {
+            if (quantity.checkValidity() && Number.isInteger(quantity.valueAsNumber)) {
+              item.quantity = quantity.valueAsNumber;
+              saveCart(items);
+            } else {
+              quantity.reportValidity();
+              quantity.value = String(item.quantity);
+            }
+          });
+          const remove = document.createElement('button');
+          remove.type = 'button';
+          remove.className = 'underline';
+          remove.textContent = 'Remove';
+          remove.setAttribute('aria-label', `Remove ${product?.name ?? 'unavailable product'}`);
+          remove.addEventListener('click', () => saveCart(items.filter(entry => entry.id !== item.id)));
+          controls.append(quantity, remove);
+          row.append(title, controls);
+          list.append(row);
+          count += item.quantity;
+          subtotal += (product?.price ?? 0) * item.quantity;
+          unavailable ||= !product || item.quantity > product.stock;
+        }
+
+        const shipping = count === 1 ? 499 : 0;
+        status.textContent = !count ? 'Your cart is empty.' : unavailable ? 'Adjust or remove unavailable items before checkout.' : count > 99 ? 'Reduce your cart to 99 boxes or fewer.' : '';
+        total.textContent = count && !unavailable ? `Subtotal ${money(subtotal)} · Shipping ${shipping ? money(shipping) : 'FREE'} · Total before tax ${money(subtotal + shipping)}` : '';
+        checkout.disabled = !count || unavailable || count > 99;
+      }
+
+      renderCart();
+      window.addEventListener('cart-change', renderCart);
+      window.addEventListener('storage', renderCart);
+      window.addEventListener('pageshow', renderCart);
+
+      checkout.addEventListener('click', async () => {
+        checkout.disabled = true;
+        status.textContent = 'Opening checkout…';
+        try {
+          const result = await fetch('/api/checkout', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ items: readCart() }),
+          });
+          if (!result.headers.get('content-type')?.includes('application/json')) throw new Error('Checkout is unavailable in this preview.');
+          const data = await result.json();
+          if (!result.ok) throw new Error(data.error);
+          if (new URL(data.url).origin !== 'https://checkout.stripe.com') throw new Error('Invalid checkout destination.');
+          window.location.assign(data.url);
+        } catch (error) {
+          renderCart();
+          status.textContent = error instanceof Error ? error.message : 'Checkout is unavailable.';
+        }
+      });
+    } catch {
+      status.textContent = 'The product catalog is unavailable. Refresh to try again.';
+    }
+  }
+
+  void init();
+</script>

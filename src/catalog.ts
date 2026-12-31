@@ -1,3 +1,4 @@
+export const supportEmail = import.meta.env.STORE_EMAIL?.trim() || 'hucdmail@gmail.com';
 export const brand = 'Zenith Fly Co.';
 export const kit = '/products/all-water-trout-kit/';
 export const water = [

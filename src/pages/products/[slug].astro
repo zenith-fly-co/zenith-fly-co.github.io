@@ -2,7 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import Layout from '../../components/Layout.astro';
 import Gallery from '../../components/ProductGallery.astro';
-import Bundles from '../../components/BundleSelector.astro';
+import AddToCart from '../../components/AddToCart.astro';
 import WaterMap from '../../components/WaterColumnMap.astro';
 import Inventory from '../../components/FlyInventoryAccordion.astro';
 import Faq from '../../components/GeoFaqBlock.astro';
@@ -14,7 +14,7 @@ export async function getStaticPaths() {
 }
 const { entry } = Astro.props;
 const { Content } = await render(entry);
-const { title, description, faqs, bundles, images, flies } = entry.data;
+const { title, description, faqs, bundles, images, flies, specs, trustBadges, detailImages = [] } = entry.data;
 const url = new URL(Astro.url.pathname, Astro.site).href;
 const returnDays = Number(import.meta.env.RETURN_DAYS);
 const countries = (import.meta.env.SHIPPING_COUNTRIES ?? '').split(',').map((value: string) => value.trim()).filter((value: string) => /^[A-Z]{2}$/.test(value));
@@ -25,7 +25,7 @@ const graph = [{
   description,
   image: images.filter(image => !image.source).map(image => new URL(image.src, Astro.site).href),
   brand: { '@type': 'Brand', name: brand },
-  offers: bundles.map(bundle => ({
+  offers: bundles.slice(0, 1).map(bundle => ({
     '@type': 'Offer', name: bundle.label, url, priceCurrency: 'USD', price: bundle.price.toFixed(2),
     availability: 'https://schema.org/' + (bundle.stock > 0 ? 'InStock' : 'OutOfStock'),
     shippingDetails: countries.map((country: string) => ({
@@ -50,16 +50,43 @@ const graph = [{
       <div>
         <h1>{title}</h1>
         <p class="mb-6">{description}</p>
-        <Bundles {bundles} />
+        <AddToCart id={entry.id} stock={bundles[0].stock} price={bundles[0].price} />
+        {trustBadges?.length > 0 && <ul class="mt-4 flex flex-wrap gap-3 text-sm">{trustBadges.map(badge => <li>✓ {badge}</li>)}</ul>}
         <a class="mt-5 inline-block font-semibold text-forest underline underline-offset-4" href="/blog/">Read our Fishing Guides →</a>
       </div>
     </div>
     <article class="reading mt-12"><Content /></article>
-    <section class="mt-12" aria-labelledby="assortment">
+    {detailImages.length > 0 && <section class="mt-12 grid items-start gap-8 lg:grid-cols-2" aria-label="Kit configuration and box measurements">
+      {detailImages.map(({ src, alt, title, caption, crop }) => <figure class="overflow-hidden rounded-xl border border-stone-300 bg-[#ede8dd]">
+        <figcaption class="p-5">
+          <h2>{title}</h2>
+          <p>{caption}</p>
+        </figcaption>
+        {crop === '32-fly-grid' ? (
+          <div class="relative aspect-[1260/765] overflow-hidden">
+            <img src={src} alt={alt} loading="lazy" decoding="async"
+              class="absolute -left-[3.8%] -top-[52.3%] w-[107.2%] max-w-none mix-blend-multiply" />
+          </div>
+        ) : (
+          <a href={src} aria-label={`Enlarge ${title}`} class="block">
+            <img src={src} alt={alt} loading="lazy" decoding="async" class="block w-full mix-blend-multiply" />
+          </a>
+        )}
+      </figure>)}
+    </section>}
+    {specs.length > 0 && <section class="mt-10 max-w-2xl" aria-labelledby="specifications">
+      <h2 id="specifications">Kit Specifications</h2>
+      <dl class="divide-y divide-stone-300 rounded-xl border border-stone-300 bg-white">
+        {specs.map(({ label, value }) => <div class="grid grid-cols-2 gap-4 px-5 py-3">
+          <dt class="font-semibold">{label}</dt><dd>{value}</dd>
+        </div>)}
+      </dl>
+    </section>}
+    {flies.length > 0 && <section class="mt-12" aria-labelledby="assortment">
       <h2 id="assortment">Inside the Assortment</h2>
       <WaterMap {flies} />
       <Inventory {flies} />
-    </section>
+    </section>}
     <Faq {faqs} />
     <aside class="mt-10 rounded-xl border border-stone-300 bg-white p-6">
       <h2>Find the right fly for your water</h2>

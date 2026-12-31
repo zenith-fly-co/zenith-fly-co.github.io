@@ -1,17 +1,16 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-interface Props { bundles: CollectionEntry<'products'>['data']['bundles'] }
-const { bundles } = Astro.props;
+interface Props { bundles: CollectionEntry<'products'>['data']['bundles']; trust: string[] }
+const { bundles, trust } = Astro.props;
 const selected = bundles.find(bundle => bundle.featured && bundle.stock > 0)
   ?? bundles.find(bundle => bundle.stock > 0)
   ?? bundles.find(bundle => bundle.featured)
   ?? bundles[0];
 const checkoutLink = (bundle: typeof selected) => bundle.stock > 0 ? bundle.stripeLink : undefined;
-const trust = ['Lead-Free Tungsten', 'Hand-Tied High-Carbon Hooks', '7–12 Business Days Tracked Shipping'];
 ---
 <div data-bundles>
   <fieldset class="space-y-5">
-    <legend class="mb-3 font-bold">Choose your bundle</legend>
+    <legend class="mb-3 font-bold">{bundles.length > 1 ? "Choose your bundle" : "Kit option"}</legend>
     {bundles.map((bundle) => (
       <label class:list={['relative flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-stone-400 bg-white p-4 has-checked:border-forest has-checked:bg-[#eef2ea] has-checked:ring-1 has-checked:ring-forest', bundle.badge && 'pt-6']}>
         <span class="flex min-w-0 items-start gap-3">

@@ -2,11 +2,26 @@
 import { brand } from '../catalog';
 ---
 <header class="sticky top-0 z-10 bg-forest text-sand">
-  <p class="border-b border-white/20 px-4 py-2 text-center text-xs font-bold uppercase tracking-wider">Free Worldwide Shipping on 2+ Boxes</p>
+  <p class="border-b border-white/20 px-4 py-2 text-center text-xs font-bold uppercase tracking-wider">Free Shipping on 2+ Boxes · Mix & Match</p>
   <div class="wrap flex flex-wrap items-center justify-between gap-2 py-3">
     <a href="/" class="font-serif text-xl font-bold">{brand}</a>
-    <nav aria-label="Main navigation" class="flex gap-5 text-sm">
+    <nav aria-label="Main navigation" class="flex flex-wrap gap-4 text-sm">
       <a href="/products/" class="font-semibold">Shop Kits</a><a href="/blog/" class="font-semibold">Fishing Guides</a>
+      <a href="/cart/" class="font-bold">Cart <span data-cart-count></span></a>
     </nav>
   </div>
 </header>
+
+<script>
+  import { readCart } from '../cart';
+  const update = () => {
+    const count = readCart().reduce((total, item) => total + item.quantity, 0);
+    for (const label of document.querySelectorAll('[data-cart-count]')) {
+      label.textContent = count ? `(${count})` : '';
+    }
+  };
+  update();
+  window.addEventListener('cart-change', update);
+  window.addEventListener('storage', update);
+  window.addEventListener('pageshow', update);
+</script>
